@@ -1,6 +1,7 @@
-import { Repository } from 'typeorm';
+import { Repository, Not } from 'typeorm';
 import { Event } from '../database/entities';
 import { CreateEventDto } from './dto/create-event.dto';
+import { UpdateEventDto } from './dto/update-event.dto';
 import { SearchEventDto } from './dto/search-event.dto';
 import { validateDto } from '../utils/validator';
 
@@ -110,5 +111,59 @@ export class EventsService {
     queryBuilder.orderBy('event.dateTime', 'ASC');
 
     return await queryBuilder.getMany();
+  }
+
+  async update(id: string, data: UpdateEventDto | Record<string, unknown>): Promise<Event> {
+    // Validate input using DTO
+    const validatedData = await validateDto(UpdateEventDto, data);
+
+    // Find existing event
+    const event = await this.eventRepository.findOne({ where: { id } });
+
+    if (!event) {
+      throw new Error('Event not found');
+    }
+
+    // Check if event code is being changed and if it already exists
+    if (validatedData.eventCode && validatedData.eventCode !== event.eventCode) {
+      const existingEvent = await this.eventRepository.findOne({
+        where: { eventCode: validatedData.eventCode, id: Not(id) },
+      });
+
+      if (existingEvent) {
+        throw new Error('Event code already exists');
+      }
+    }
+
+    // Update event
+    Object.assign(event, validatedData);
+
+    return await this.eventRepository.save(event);
+  }
+
+  async delete(id: string): Promise<void> {
+    const event = await this.eventRepository.findOne({ where: { id } });
+
+    if (!event) {
+      throw new Error('Event not found');
+    }
+
+    await this.eventRepository.remove(event);
+  }
+
+  async addSeats(id: string, seats: number): Promise<Event> {
+    if (seats <= 0) {
+      throw new Error('Seats to add must be positive');
+    }
+
+    const event = await this.eventRepository.findOne({ where: { id } });
+
+    if (!event) {
+      throw new Error('Event not found');
+    }
+
+    event.seatsAvailable += seats;
+
+    return await this.eventRepository.save(event);
   }
 }

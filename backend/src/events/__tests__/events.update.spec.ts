@@ -63,8 +63,9 @@ describe('EventsService - Update, Delete, Add Seats', () => {
     });
 
     it('should throw error if event not found', async () => {
+      const fakeId = '00000000-0000-0000-0000-000000000000';
       await expect(
-        eventsService.update('non-existent-id', { name: 'Test' }),
+        eventsService.update(fakeId, { name: 'Test' }),
       ).rejects.toThrow('Event not found');
     });
   });
@@ -78,7 +79,8 @@ describe('EventsService - Update, Delete, Add Seats', () => {
     });
 
     it('should throw error if event not found', async () => {
-      await expect(eventsService.delete('non-existent-id')).rejects.toThrow('Event not found');
+      const fakeId = '00000000-0000-0000-0000-000000000000';
+      await expect(eventsService.delete(fakeId)).rejects.toThrow('Event not found');
     });
   });
 
@@ -102,7 +104,8 @@ describe('EventsService - Update, Delete, Add Seats', () => {
     });
 
     it('should throw error if event not found', async () => {
-      await expect(eventsService.addSeats('non-existent-id', 50)).rejects.toThrow(
+      const fakeId = '00000000-0000-0000-0000-000000000000';
+      await expect(eventsService.addSeats(fakeId, 50)).rejects.toThrow(
         'Event not found',
       );
     });
