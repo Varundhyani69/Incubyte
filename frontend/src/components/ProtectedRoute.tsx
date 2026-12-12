@@ -7,7 +7,10 @@ interface ProtectedRouteProps {
 }
 
 export const ProtectedRoute = ({ children, adminOnly = false }: ProtectedRouteProps) => {
-  const { isAuthenticated, isAdmin } = useAuth();
+  const { isAuthenticated, isAdmin, initializing } = useAuth();
+
+  // Wait for localStorage to load before deciding — prevents redirect-on-refresh
+  if (initializing) return null;
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
