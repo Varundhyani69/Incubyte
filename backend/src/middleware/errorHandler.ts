@@ -53,6 +53,40 @@ export const errorHandler = (
     return;
   }
 
+  if (err.message === 'Event code already exists') {
+    res.status(409).json({
+      error: {
+        code: 'EVENT_CODE_EXISTS',
+        message: err.message,
+      },
+    } as ErrorResponse);
+    return;
+  }
+
+  if (err.message === 'Event not found') {
+    res.status(404).json({
+      error: {
+        code: 'EVENT_NOT_FOUND',
+        message: err.message,
+      },
+    } as ErrorResponse);
+    return;
+  }
+
+  if (
+    err.message.includes('must be positive') ||
+    err.message.includes('is required') ||
+    err.message.includes('Invalid')
+  ) {
+    res.status(400).json({
+      error: {
+        code: 'BAD_REQUEST',
+        message: err.message,
+      },
+    } as ErrorResponse);
+    return;
+  }
+
   // Default internal server error
   res.status(500).json({
     error: {

@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import authRoutes from './auth/auth.routes';
+import eventsRoutes from './events/events.routes';
 import { errorHandler } from './middleware/errorHandler';
 
 const app: Express = express();
@@ -31,7 +32,7 @@ app.get('/api/health', (_req: Request, res: Response) => {
 
 // Routes
 app.use('/api/auth', authRoutes);
-// app.use('/api/events', eventsRoutes);
+app.use('/api/events', eventsRoutes);
 // app.use('/api/bookings', bookingsRoutes);
 
 // 404 handler
