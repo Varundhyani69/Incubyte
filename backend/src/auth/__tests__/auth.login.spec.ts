@@ -43,7 +43,8 @@ describe('AuthService - User Login', () => {
       expect(result.token.split('.').length).toBe(3); // JWT has 3 parts
       expect(result.user).toBeDefined();
       expect(result.user.email).toBe('test@example.com');
-      expect(result.user.passwordHash).toBeUndefined(); // Should not expose password hash
+      // User object should not contain passwordHash
+      expect('passwordHash' in result.user).toBe(false);
     });
 
     it('should reject invalid password', async () => {
