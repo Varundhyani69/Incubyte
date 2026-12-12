@@ -46,7 +46,7 @@ export const eventsApi = {
 
   addSeats: async (id: string, additionalSeats: number): Promise<Event> => {
     const { data } = await apiClient.patch<EventResponse>(`/events/${id}/add-seats`, {
-      additionalSeats,
+      seats: additionalSeats, // Backend expects 'seats' not 'additionalSeats'
     });
     return data.event;
   },

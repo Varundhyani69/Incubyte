@@ -1,24 +1,24 @@
 import { useState, useEffect, type FormEvent } from 'react';
+import toast from 'react-hot-toast';
 import { eventsApi } from '../api/events';
 import type { Event } from '../types';
 
 export const Admin = () => {
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingEvent, setEditingEvent] = useState<Event | null>(null);
-  const [addSeatsEventId, setAddSeatsEventId] = useState<number | null>(null);
+  const [addSeatsEventId, setAddSeatsEventId] = useState<string | null>(null);
   const [additionalSeats, setAdditionalSeats] = useState(0);
 
   const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    location: '',
-    date: '',
-    totalSeats: 0,
+    eventCode: '',
+    name: '',
+    venue: '',
+    category: 'concert' as 'concert' | 'conference' | 'sports' | 'theatre',
+    dateTime: '',
     price: 0,
+    seatsAvailable: 0,
   });
 
   useEffect(() => {
@@ -30,9 +30,9 @@ export const Admin = () => {
       setLoading(true);
       const data = await eventsApi.getAll();
       setEvents(data);
-      setError('');
     } catch (err: any) {
-      setError('Failed to load events');
+      const errorMsg = err.response?.data?.error?.message || err.response?.data?.message || err.message || 'Failed to load events';
+      toast.error(errorMsg);
     } finally {
       setLoading(false);
     }
@@ -40,12 +40,13 @@ export const Admin = () => {
 
   const resetForm = () => {
     setFormData({
-      title: '',
-      description: '',
-      location: '',
-      date: '',
-      totalSeats: 0,
+      eventCode: '',
+      name: '',
+      venue: '',
+      category: 'concert',
+      dateTime: '',
       price: 0,
+      seatsAvailable: 0,
     });
     setShowCreateForm(false);
     setEditingEvent(null);
@@ -53,60 +54,63 @@ export const Admin = () => {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setError('');
-    setSuccess('');
 
     try {
       if (editingEvent) {
         await eventsApi.update(editingEvent.id, formData);
-        setSuccess('Event updated successfully');
+        toast.success('Event updated successfully');
       } else {
         await eventsApi.create(formData);
-        setSuccess('Event created successfully');
+        toast.success('Event created successfully');
       }
       resetForm();
       await loadEvents();
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Failed to save event');
+      const errorMsg = err.response?.data?.error?.message || err.response?.data?.message || err.message || 'Failed to save event';
+      toast.error(errorMsg);
+      console.error('Error creating/updating event:', err.response?.data);
     }
   };
 
   const handleEdit = (event: Event) => {
     setEditingEvent(event);
     setFormData({
-      title: event.title,
-      description: event.description,
-      location: event.location,
-      date: event.date.split('T')[0] + 'T' + event.date.split('T')[1].substring(0, 5),
-      totalSeats: event.totalSeats,
-      price: event.price,
+      eventCode: event.eventCode,
+      name: event.name,
+      venue: event.venue,
+      category: event.category,
+      dateTime: event.dateTime.split('T')[0] + 'T' + event.dateTime.split('T')[1].substring(0, 5),
+      price: typeof event.price === 'string' ? parseFloat(event.price) : event.price,
+      seatsAvailable: event.seatsAvailable,
     });
     setShowCreateForm(true);
   };
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = async (id: string) => {
     if (!confirm('Are you sure you want to delete this event?')) {
       return;
     }
 
     try {
       await eventsApi.delete(id);
-      setSuccess('Event deleted successfully');
+      toast.success('Event deleted successfully');
       await loadEvents();
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Failed to delete event');
+      const errorMsg = err.response?.data?.error?.message || err.response?.data?.message || err.message || 'Failed to delete event';
+      toast.error(errorMsg);
     }
   };
 
-  const handleAddSeats = async (eventId: number) => {
+  const handleAddSeats = async (eventId: string) => {
     try {
       await eventsApi.addSeats(eventId, additionalSeats);
-      setSuccess(`Added ${additionalSeats} seats successfully`);
+      toast.success(`Added ${additionalSeats} seats successfully`);
       setAddSeatsEventId(null);
       setAdditionalSeats(0);
       await loadEvents();
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Failed to add seats');
+      const errorMsg = err.response?.data?.error?.message || err.response?.data?.message || err.message || 'Failed to add seats';
+      toast.error(errorMsg);
     }
   };
 
@@ -135,18 +139,6 @@ export const Admin = () => {
         </button>
       </div>
 
-      {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4">
-          {error}
-        </div>
-      )}
-
-      {success && (
-        <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded mb-4">
-          {success}
-        </div>
-      )}
-
       {/* Create/Edit Form */}
       {showCreateForm && (
         <div className="bg-white rounded-lg shadow-md p-6 mb-6">
@@ -155,37 +147,53 @@ export const Admin = () => {
           </h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Event Code</label>
               <input
                 type="text"
                 required
-                value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                value={formData.eventCode}
+                onChange={(e) => setFormData({ ...formData, eventCode: e.target.value })}
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                placeholder="e.g., CONCERT2024"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-              <textarea
+              <label className="block text-sm font-medium text-gray-700 mb-1">Event Name</label>
+              <input
+                type="text"
                 required
-                rows={3}
-                value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Venue</label>
                 <input
                   type="text"
                   required
-                  value={formData.location}
-                  onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                  value={formData.venue}
+                  onChange={(e) => setFormData({ ...formData, venue: e.target.value })}
                   className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                <select
+                  required
+                  value={formData.category}
+                  onChange={(e) => setFormData({ ...formData, category: e.target.value as any })}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="concert">Concert</option>
+                  <option value="conference">Conference</option>
+                  <option value="sports">Sports</option>
+                  <option value="theatre">Theatre</option>
+                </select>
               </div>
 
               <div>
@@ -193,8 +201,8 @@ export const Admin = () => {
                 <input
                   type="datetime-local"
                   required
-                  value={formData.date}
-                  onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                  value={formData.dateTime}
+                  onChange={(e) => setFormData({ ...formData, dateTime: e.target.value })}
                   className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
@@ -205,8 +213,8 @@ export const Admin = () => {
                   type="number"
                   required
                   min="1"
-                  value={formData.totalSeats}
-                  onChange={(e) => setFormData({ ...formData, totalSeats: Number(e.target.value) })}
+                  value={formData.seatsAvailable}
+                  onChange={(e) => setFormData({ ...formData, seatsAvailable: Number(e.target.value) })}
                   className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
@@ -253,7 +261,7 @@ export const Admin = () => {
                 Event
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Location
+                Venue
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Date
@@ -286,16 +294,14 @@ export const Admin = () => {
               events.map((event) => (
                 <tr key={event.id} className="hover:bg-gray-50">
                   <td className="px-6 py-4">
-                    <div className="text-sm font-medium text-gray-900">{event.title}</div>
-                    <div className="text-sm text-gray-500 truncate max-w-xs">
-                      {event.description}
-                    </div>
+                    <div className="text-sm font-medium text-gray-900">{event.name}</div>
+                    <div className="text-sm text-gray-500 capitalize">{event.category}</div>
                   </td>
-                  <td className="px-6 py-4 text-sm text-gray-700">{event.location}</td>
-                  <td className="px-6 py-4 text-sm text-gray-700">{formatDate(event.date)}</td>
+                  <td className="px-6 py-4 text-sm text-gray-700">{event.venue}</td>
+                  <td className="px-6 py-4 text-sm text-gray-700">{formatDate(event.dateTime)}</td>
                   <td className="px-6 py-4">
                     <div className="text-sm text-gray-700">
-                      {event.availableSeats} / {event.totalSeats}
+                      {event.seatsAvailable}
                     </div>
                     {addSeatsEventId === event.id ? (
                       <div className="flex gap-1 mt-2">
@@ -332,7 +338,7 @@ export const Admin = () => {
                     )}
                   </td>
                   <td className="px-6 py-4 text-sm font-semibold text-indigo-600">
-                    ${event.price}
+                    ${typeof event.price === 'string' ? event.price : event.price.toFixed(2)}
                   </td>
                   <td className="px-6 py-4 text-right text-sm font-medium space-x-2">
                     <button
