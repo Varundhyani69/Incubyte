@@ -21,8 +21,8 @@ export interface Booking {
   id: string;
   userId: string;
   eventId: string;
-  numberOfSeats: number;
-  totalAmount: string | number;
+  tickets: number;
+  totalPrice: string | number;
   status: 'confirmed' | 'cancelled';
   bookingDate: string;
   event?: Event;

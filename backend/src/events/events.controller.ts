@@ -31,6 +31,20 @@ export class EventsController {
     }
   };
 
+  findOne = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      const event = await this.eventsService.findOne(id);
+
+      res.status(200).json({
+        message: 'Event retrieved successfully',
+        event,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
   search = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const events = await this.eventsService.search(req.query);

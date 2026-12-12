@@ -53,6 +53,16 @@ export class EventsService {
     });
   }
 
+  async findOne(id: string): Promise<Event> {
+    const event = await this.eventRepository.findOne({ where: { id } });
+
+    if (!event) {
+      throw new Error('Event not found');
+    }
+
+    return event;
+  }
+
   async search(filters: SearchEventDto | Record<string, unknown>): Promise<Event[]> {
     // Validate input using DTO
     const validatedFilters = await validateDto(SearchEventDto, filters);

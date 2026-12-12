@@ -139,12 +139,12 @@ export const Bookings = () => {
                           <div className="space-y-2">
                             <div className="flex items-center text-gray-700">
                               <span className="font-medium mr-2">🎫 Tickets:</span>
-                              {booking.numberOfSeats}
+                              {booking.tickets}
                             </div>
                             <div className="flex items-center text-gray-700">
                               <span className="font-medium mr-2">💰 Total Paid:</span>
                               <span className="font-semibold text-indigo-600">
-                                ${Number(booking.totalAmount).toFixed(2)}
+                                ${Number(booking.totalPrice).toFixed(2)}
                               </span>
                             </div>
                           </div>

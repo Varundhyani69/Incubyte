@@ -20,6 +20,7 @@ const bookingsController = new BookingsController(bookingsService);
 // Public routes
 router.get('/', eventsController.findAll);
 router.get('/search', eventsController.search);
+router.get('/:id', eventsController.findOne);
 
 // Protected routes (Admin only)
 router.post(
