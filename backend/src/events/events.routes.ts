@@ -44,7 +44,7 @@ router.delete(
   eventsController.delete,
 );
 
-router.post(
+router.patch(
   '/:id/add-seats',
   authMiddleware.authenticate,
   authMiddleware.requireRole(UserRole.ADMIN),

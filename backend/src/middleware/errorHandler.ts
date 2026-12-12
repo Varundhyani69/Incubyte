@@ -80,7 +80,8 @@ export const errorHandler = (
     err.message.includes('must be at least') ||
     err.message.includes('Not enough seats') ||
     err.message.includes('Cannot book') ||
-    err.message.includes('Cannot cancel')
+    err.message.includes('Cannot cancel') ||
+    err.message.includes('already cancelled')
   ) {
     res.status(400).json({
       error: {

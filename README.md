@@ -248,49 +248,39 @@ See [backend/API_DOCUMENTATION.md](./backend/API_DOCUMENTATION.md) for detailed 
 | PUT | `/api/events/:id` | Admin | Update event |
 | DELETE | `/api/events/:id` | Admin | Delete event |
 | PATCH | `/api/events/:id/add-seats` | Admin | Add seats to event |
-| POST | `/api/events/:id/bookings` | User | Book tickets |
-| GET | `/api/bookings` | User | Get user's bookings |
-| DELETE | `/api/bookings/:id` | User | Cancel booking |
+| POST | `/api/events/:id/book` | User | Book tickets |
+| GET | `/api/bookings/me` | User | Get user's bookings |
+| POST | `/api/bookings/:id/cancel` | User | Cancel booking |
 
 ## 🗄️ Database Schema
 
 ### Users Table
-- `id` (INTEGER, PK)
+- `id` (UUID, PK)
 - `email` (VARCHAR, UNIQUE)
-- `password` (VARCHAR, hashed)
-- `name` (VARCHAR)
-- `role` (ENUM: 'admin', 'user')
-- `createdAt`, `updatedAt`
+- `password_hash` (VARCHAR, bcrypt hashed)
+- `role` (ENUM: `admin`, `user`)
+- `created_at`, `updated_at`
 
 ### Events Table
-- `id` (INTEGER, PK)
-- `title` (VARCHAR)
-- `description` (TEXT)
-- `location` (VARCHAR)
-- `date` (TIMESTAMP)
-- `availableSeats` (INTEGER, CHECK >= 0)
-- `totalSeats` (INTEGER, CHECK > 0)
-- `price` (DECIMAL)
-- `createdAt`, `updatedAt`
+- `id` (UUID, PK)
+- `event_code` (VARCHAR, UNIQUE)
+- `name` (VARCHAR)
+- `venue` (VARCHAR)
+- `category` (ENUM: `concert`, `conference`, `sports`, `theatre`)
+- `date_time` (TIMESTAMP)
+- `price` (DECIMAL 10,2)
+- `seats_available` (INTEGER, CHECK >= 0)
+- `created_at`, `updated_at`
 
 ### Bookings Table
-- `id` (INTEGER, PK)
-- `userId` (INTEGER, FK → users)
-- `eventId` (INTEGER, FK → events)
-- `numberOfSeats` (INTEGER, CHECK > 0)
-- `totalAmount` (DECIMAL)
-- `status` (ENUM: 'confirmed', 'cancelled')
-- `bookingDate` (TIMESTAMP)
-- `createdAt`, `updatedAt`
-
-**Constraints & Indexes:**
-- Unique constraint on `users.email`
-- Check constraint: `events.availableSeats >= 0`
-- Check constraint: `bookings.numberOfSeats > 0`
-- Foreign key: `bookings.userId → users.id` (CASCADE delete)
-- Foreign key: `bookings.eventId → events.id` (RESTRICT delete)
-- Index on `events.location` for search performance
-- Index on `events.date` for filter performance
+- `id` (UUID, PK)
+- `user_id` (UUID, FK → users, CASCADE delete)
+- `event_id` (UUID, FK → events, RESTRICT delete)
+- `tickets` (INTEGER, CHECK > 0)
+- `total_price` (DECIMAL 10,2)
+- `status` (ENUM: `confirmed`, `cancelled`)
+- `booking_date` (TIMESTAMP)
+- `created_at`, `updated_at`
 
 ## 🏃 Available Scripts
 
