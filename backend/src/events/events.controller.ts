@@ -47,7 +47,8 @@ export class EventsController {
 
   update = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const event = await this.eventsService.update(req.params.id, req.body);
+      const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      const event = await this.eventsService.update(id, req.body);
 
       res.status(200).json({
         message: 'Event updated successfully',
@@ -60,7 +61,8 @@ export class EventsController {
 
   delete = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      await this.eventsService.delete(req.params.id);
+      const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      await this.eventsService.delete(id);
 
       res.status(204).send();
     } catch (error) {
@@ -71,7 +73,8 @@ export class EventsController {
   addSeats = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const { seats } = req.body;
-      const event = await this.eventsService.addSeats(req.params.id, seats);
+      const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      const event = await this.eventsService.addSeats(id, seats);
 
       res.status(200).json({
         message: 'Seats added successfully',

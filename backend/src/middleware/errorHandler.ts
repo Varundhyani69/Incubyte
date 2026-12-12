@@ -76,11 +76,35 @@ export const errorHandler = (
   if (
     err.message.includes('must be positive') ||
     err.message.includes('is required') ||
-    err.message.includes('Invalid')
+    err.message.includes('Invalid') ||
+    err.message.includes('must be at least') ||
+    err.message.includes('Not enough seats') ||
+    err.message.includes('Cannot book') ||
+    err.message.includes('Cannot cancel')
   ) {
     res.status(400).json({
       error: {
         code: 'BAD_REQUEST',
+        message: err.message,
+      },
+    } as ErrorResponse);
+    return;
+  }
+
+  if (err.message.includes('Not authorized')) {
+    res.status(403).json({
+      error: {
+        code: 'FORBIDDEN',
+        message: err.message,
+      },
+    } as ErrorResponse);
+    return;
+  }
+
+  if (err.message.includes('not found') || err.message.includes('Not found')) {
+    res.status(404).json({
+      error: {
+        code: 'NOT_FOUND',
         message: err.message,
       },
     } as ErrorResponse);
