@@ -154,21 +154,21 @@ export const Events = () => {
                 className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow"
               >
                 <div className="p-6">
-                  <h3 className="text-xl font-semibold text-gray-900 mb-2">{event.title}</h3>
-                  <p className="text-gray-600 text-sm mb-4 line-clamp-2">{event.description}</p>
+                  <h3 className="text-xl font-semibold text-gray-900 mb-2">{event.name}</h3>
+                  <p className="text-gray-600 text-sm mb-4 line-clamp-2">{event.category}</p>
                   
                   <div className="space-y-2 mb-4">
                     <div className="flex items-center text-sm text-gray-700">
                       <span className="font-medium mr-2">📍</span>
-                      {event.location}
+                      {event.venue}
                     </div>
                     <div className="flex items-center text-sm text-gray-700">
                       <span className="font-medium mr-2">📅</span>
-                      {formatDate(event.date)}
+                      {formatDate(event.dateTime)}
                     </div>
                     <div className="flex items-center text-sm text-gray-700">
                       <span className="font-medium mr-2">🎫</span>
-                      {event.availableSeats} / {event.totalSeats} seats available
+                      {event.seatsAvailable} seats available
                     </div>
                     <div className="flex items-center text-sm font-semibold text-indigo-600">
                       <span className="font-medium mr-2">💰</span>
@@ -180,7 +180,7 @@ export const Events = () => {
                     to={`/events/${event.id}`}
                     className="block w-full text-center px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors"
                   >
-                    {event.availableSeats > 0 ? 'Book Now' : 'View Details'}
+                    {event.seatsAvailable > 0 ? 'Book Now' : 'View Details'}
                   </Link>
                 </div>
               </div>

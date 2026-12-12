@@ -1,29 +1,29 @@
 export interface User {
-  id: number;
+  id: string;
   email: string;
   name: string;
   role: 'admin' | 'user';
 }
 
 export interface Event {
-  id: number;
-  title: string;
-  description: string;
-  location: string;
-  date: string;
-  availableSeats: number;
-  totalSeats: number;
-  price: number;
+  id: string;
+  eventCode: string;
+  name: string;
+  venue: string;
+  category: 'concert' | 'conference' | 'sports' | 'theatre';
+  dateTime: string;
+  price: string | number;
+  seatsAvailable: number;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface Booking {
-  id: number;
-  userId: number;
-  eventId: number;
+  id: string;
+  userId: string;
+  eventId: string;
   numberOfSeats: number;
-  totalAmount: number;
+  totalAmount: string | number;
   status: 'confirmed' | 'cancelled';
   bookingDate: string;
   event?: Event;

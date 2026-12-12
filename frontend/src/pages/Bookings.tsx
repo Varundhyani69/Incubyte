@@ -103,7 +103,7 @@ export const Bookings = () => {
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
                       <h3 className="text-xl font-semibold text-gray-900">
-                        {booking.event?.title || 'Event'}
+                        {booking.event?.name || 'Event'}
                       </h3>
                       <span
                         className={`px-3 py-1 rounded-full text-sm font-semibold ${
@@ -118,17 +118,17 @@ export const Bookings = () => {
 
                     {booking.event && (
                       <>
-                        <p className="text-gray-600 mb-3">{booking.event.description}</p>
+                        <p className="text-gray-600 mb-3 capitalize">{booking.event.category}</p>
                         
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                           <div className="space-y-2">
                             <div className="flex items-center text-gray-700">
                               <span className="font-medium mr-2">📍 Location:</span>
-                              {booking.event.location}
+                              {booking.event.venue}
                             </div>
                             <div className="flex items-center text-gray-700">
                               <span className="font-medium mr-2">📅 Event Date:</span>
-                              {formatDate(booking.event.date)}
+                              {formatDate(booking.event.dateTime)}
                             </div>
                           </div>
                           
@@ -140,7 +140,7 @@ export const Bookings = () => {
                             <div className="flex items-center text-gray-700">
                               <span className="font-medium mr-2">💰 Total Paid:</span>
                               <span className="font-semibold text-indigo-600">
-                                ${booking.totalAmount.toFixed(2)}
+                                ${Number(booking.totalAmount).toFixed(2)}
                               </span>
                             </div>
                           </div>
@@ -170,7 +170,7 @@ export const Bookings = () => {
           <ConfirmModal
             isOpen={modalOpen}
             title="Cancel Booking?"
-            message={`Are you sure you want to cancel your booking for "${selectedBooking?.event?.title}"? This action cannot be undone, but your seats will be returned to the event.`}
+            message={`Are you sure you want to cancel your booking for "${selectedBooking?.event?.name}"? This action cannot be undone, but your seats will be returned to the event.`}
             confirmText="Yes, Cancel Booking"
             cancelText="Keep Booking"
             variant="danger"
