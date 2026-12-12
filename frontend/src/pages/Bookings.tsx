@@ -44,7 +44,11 @@ export const Bookings = () => {
       toast.success('Booking cancelled successfully');
       await loadBookings();
     } catch (err: any) {
-      const errorMessage = err.response?.data?.error || 'Failed to cancel booking';
+      const errorMessage =
+        err.response?.data?.error?.message ||
+        err.response?.data?.message ||
+        err.message ||
+        'Failed to cancel booking';
       toast.error(errorMessage);
     } finally {
       setCancellingId(null);
