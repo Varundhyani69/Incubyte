@@ -21,8 +21,8 @@ describe('AuthService - User Registration', () => {
   });
 
   beforeEach(async () => {
-    // Clean up users table before each test
-    await userRepository.clear();
+    // Clean up users table before each test (with CASCADE to handle foreign keys)
+    await userRepository.query('TRUNCATE TABLE users CASCADE');
   });
 
   describe('register', () => {
