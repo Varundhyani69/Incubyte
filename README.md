@@ -8,16 +8,23 @@ A production-grade, full-stack event ticket booking system built with **Test-Dri
 
 ## 🎯 Project Overview
 
-This system allows users to browse events, book tickets, and manage bookings, while administrators can create and manage events. The backend implements critical production features like JWT authentication, role-based authorization, and **race condition prevention** to ensure data integrity during concurrent bookings.
+This system allows users to browse events, book tickets, and manage bookings, while administrators can create and manage events. Built with modern web technologies and following industry best practices, featuring JWT authentication, role-based authorization, and **race condition prevention** for concurrent bookings.
 
 ## 🏗️ Architecture
 
-Built following **SOLID principles** and **Clean Architecture**:
+**Backend**: Clean Architecture with TDD methodology
 - **Controllers** - HTTP request/response handling
 - **Services** - Business logic with validation
 - **Repositories** - Data access layer (TypeORM)
 - **Middleware** - Authentication, authorization, error handling
 - **DTOs** - Input validation with class-validator
+
+**Frontend**: Component-based architecture with React
+- **Pages** - Route-based page components
+- **Components** - Reusable UI components
+- **Context** - Global state management
+- **API Layer** - Centralized HTTP client
+- **Types** - TypeScript type definitions
 
 ## 🛠️ Tech Stack
 
@@ -28,14 +35,16 @@ Built following **SOLID principles** and **Clean Architecture**:
 - **Database**: PostgreSQL 14+
 - **ORM**: TypeORM with pessimistic locking
 - **Authentication**: JWT (jsonwebtoken) + bcrypt
-- **Testing**: Jest + Supertest
+- **Testing**: Jest + Supertest (59 tests, 98%+ service coverage)
 - **Validation**: class-validator + class-transformer
 
-### Frontend (Coming Soon)
-- React + TypeScript + Vite
-- Tailwind CSS
-- React Query
-- React Hook Form + Zod
+### Frontend
+- **Framework**: React 18 + TypeScript
+- **Build Tool**: Vite
+- **Routing**: React Router 6
+- **Styling**: Tailwind CSS 4
+- **HTTP Client**: Axios with interceptors
+- **State Management**: Context API
 
 ## ✨ Key Features
 
@@ -50,10 +59,18 @@ Built following **SOLID principles** and **Clean Architecture**:
 ### Business Logic
 - 🎫 Event management (CRUD with admin protection)
 - 🔍 Advanced search with multiple filters
-- 📅 Automatic past event detection
-- 💰 Price calculation at booking time
+- 📅 Filter by location, date, and keywords
+- 💰 Multi-ticket booking with real-time price calculation
 - ✅ Booking confirmation and cancellation
-- 📊 User booking history
+- 📊 User booking history with event details
+
+### UI/UX
+- 📱 Fully responsive design (mobile, tablet, desktop)
+- ⚡ Real-time form validation
+- 🎨 Modern, clean interface with Tailwind CSS
+- 🔄 Loading states and error handling
+- 🔐 Protected routes with auto-redirect
+- 💾 Persistent authentication
 
 ### **🚨 Race Condition Prevention (Critical Feature)**
 The booking system uses **SERIALIZABLE transaction isolation** with **pessimistic write locks** to prevent concurrent booking conflicts:
@@ -80,23 +97,16 @@ const event = await queryRunner.manager.findOne(Event, {
 - PostgreSQL 14+ ([Download](https://www.postgresql.org/download/))
 - npm or yarn
 
-## 🚀 Setup Instructions
+## 🚀 Quick Start
 
-### 1. Clone Repository
-
-```bash
-git clone https://github.com/Varundhyani69/Incubyte.git
-cd Incubyte/backend
-```
-
-### 2. Install Dependencies
+### 2. Backend Setup
 
 ```bash
+cd backend
 npm install
 ```
 
-### 3. Configure Environment
-
+Create `.env` file:
 ```bash
 cp .env.example .env
 ```
@@ -116,7 +126,7 @@ PORT=3000
 NODE_ENV=development
 ```
 
-### 4. Create Database
+### 3. Create Database
 
 ```bash
 createdb event_booking
@@ -127,7 +137,7 @@ Or using psql:
 CREATE DATABASE event_booking;
 ```
 
-### 5. Seed Database (Optional but Recommended)
+### 4. Seed Database
 
 This creates an admin account and sample events:
 
@@ -139,25 +149,39 @@ npm run seed
 - **Admin**: `admin@eventbooking.com` / `Admin@123`
 - **User**: `user@eventbooking.com` / `User@123`
 
-### 6. Start Development Server
+### 5. Start Backend Server
 
 ```bash
 npm run dev
 ```
 
-Server starts at `http://localhost:3000/api`
+Backend runs at `http://localhost:3000/api`
 
-### 7. Verify Setup
+### 6. Frontend Setup
+
+Open a new terminal:
 
 ```bash
-curl http://localhost:3000/api/health
-# Should return: {"status":"ok","timestamp":"..."}
+cd frontend
+npm install
+npm run dev
 ```
+
+Frontend runs at `http://localhost:5173`
+
+### 7. Access the Application
+
+Open your browser and visit:
+- **Frontend**: http://localhost:5173
+- **Backend API**: http://localhost:3000/api/health
+
+Login with the demo credentials to explore the system!
 
 ## 🧪 Testing
 
 ### Run All Tests
 ```bash
+cd backend
 npm test
 ```
 
@@ -175,17 +199,24 @@ npm run test:watch
 ```
 Test Suites: 8 passed, 8 total
 Tests:       59 passed, 59 total
+Time:        1.452s
 
 Coverage Summary:
-- Services: 96%+ (business logic)
+- Services: 98.23% (business logic)
 - Middleware: 100%
 - DTOs: 100%
 - Overall: 62% (lower due to untested HTTP controllers)
 ```
 
+### Test Coverage by Module
+- ✅ Authentication (16 tests): Register, Login, JWT middleware, Role guards
+- ✅ Events (23 tests): CRUD operations, search, filters, add seats
+- ✅ Bookings (20 tests): Book tickets, view bookings, cancel, **race conditions**
+
+
 ### Test Organization
 ```
-src/
+backend/src/
 ├── auth/__tests__/
 │   ├── auth.service.spec.ts       # 4 registration tests
 │   └── auth.login.spec.ts         # 4 login tests
@@ -202,68 +233,86 @@ src/
 
 ## 📚 API Documentation
 
-See [API_DOCUMENTATION.md](./API_DOCUMENTATION.md) for detailed endpoint documentation with examples.
+See [backend/API_DOCUMENTATION.md](./backend/API_DOCUMENTATION.md) for detailed endpoint documentation with cURL examples.
 
 **Quick Reference:**
 
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
-| POST | `/api/auth/register` | Public | Register user |
-| POST | `/api/auth/login` | Public | Login |
-| GET | `/api/events` | Public | List events |
-| GET | `/api/events/search` | Public | Search events |
-| POST | `/api/events` | Admin | Create event |
+| POST | `/api/auth/register` | Public | Register new user |
+| POST | `/api/auth/login` | Public | User login |
+| GET | `/api/events` | Public | List all events |
+| GET | `/api/events/search` | Public | Search events by keyword |
+| GET | `/api/events/:id` | Public | Get event details |
+| POST | `/api/events` | Admin | Create new event |
 | PUT | `/api/events/:id` | Admin | Update event |
 | DELETE | `/api/events/:id` | Admin | Delete event |
-| POST | `/api/events/:id/add-seats` | Admin | Add seats |
-| POST | `/api/events/:id/book` | User | Book tickets |
-| GET | `/api/bookings/me` | User | My bookings |
-| POST | `/api/bookings/:id/cancel` | User | Cancel booking |
+| PATCH | `/api/events/:id/add-seats` | Admin | Add seats to event |
+| POST | `/api/events/:id/bookings` | User | Book tickets |
+| GET | `/api/bookings` | User | Get user's bookings |
+| DELETE | `/api/bookings/:id` | User | Cancel booking |
 
 ## 🗄️ Database Schema
 
 ### Users Table
-- `id` (UUID, PK)
-- `email` (unique)
-- `password_hash`
-- `role` (enum: user, admin)
-- `created_at`, `updated_at`
+- `id` (INTEGER, PK)
+- `email` (VARCHAR, UNIQUE)
+- `password` (VARCHAR, hashed)
+- `name` (VARCHAR)
+- `role` (ENUM: 'admin', 'user')
+- `createdAt`, `updatedAt`
 
 ### Events Table
-- `id` (UUID, PK)
-- `event_code` (unique)
-- `name`, `venue`, `category`
-- `date_time`
-- `price` (decimal)
-- `seats_available` (integer, CHECK >= 0)
-- `created_at`, `updated_at`
+- `id` (INTEGER, PK)
+- `title` (VARCHAR)
+- `description` (TEXT)
+- `location` (VARCHAR)
+- `date` (TIMESTAMP)
+- `availableSeats` (INTEGER, CHECK >= 0)
+- `totalSeats` (INTEGER, CHECK > 0)
+- `price` (DECIMAL)
+- `createdAt`, `updatedAt`
 
 ### Bookings Table
-- `id` (UUID, PK)
-- `user_id` (FK → users, CASCADE)
-- `event_id` (FK → events, RESTRICT)
-- `tickets` (integer, CHECK > 0)
-- `total_price` (decimal)
-- `status` (enum: confirmed, cancelled)
-- `booking_date`
-- `created_at`, `updated_at`
+- `id` (INTEGER, PK)
+- `userId` (INTEGER, FK → users)
+- `eventId` (INTEGER, FK → events)
+- `numberOfSeats` (INTEGER, CHECK > 0)
+- `totalAmount` (DECIMAL)
+- `status` (ENUM: 'confirmed', 'cancelled')
+- `bookingDate` (TIMESTAMP)
+- `createdAt`, `updatedAt`
 
-**Relationships:**
-- User → Bookings (1:N, CASCADE delete)
-- Event → Bookings (1:N, RESTRICT delete - can't delete events with bookings)
+**Constraints & Indexes:**
+- Unique constraint on `users.email`
+- Check constraint: `events.availableSeats >= 0`
+- Check constraint: `bookings.numberOfSeats > 0`
+- Foreign key: `bookings.userId → users.id` (CASCADE delete)
+- Foreign key: `bookings.eventId → events.id` (RESTRICT delete)
+- Index on `events.location` for search performance
+- Index on `events.date` for filter performance
 
 ## 🏃 Available Scripts
 
+### Backend
 ```bash
-npm run dev          # Start development server
+cd backend
+npm run dev          # Start development server with hot reload
 npm run build        # Compile TypeScript to JavaScript
 npm start            # Run production server
-npm test             # Run tests
+npm test             # Run all tests
 npm run test:coverage # Generate coverage report
-npm run seed         # Seed database
+npm run seed         # Seed database with sample data
 npm run lint         # Lint code
 npm run lint:fix     # Fix linting issues
-npm run format       # Format code with Prettier
+```
+
+### Frontend
+```bash
+cd frontend
+npm run dev          # Start Vite dev server
+npm run build        # Build for production
+npm run preview      # Preview production build
 ```
 
 ## 🧪 Test-Driven Development (TDD)
