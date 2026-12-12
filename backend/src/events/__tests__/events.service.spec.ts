@@ -30,7 +30,7 @@ describe('EventsService - Create Event', () => {
         name: 'Summer Music Festival',
         venue: 'Central Park',
         category: EventCategory.CONCERT,
-        dateTime: new Date('2024-12-31T20:00:00'),
+        dateTime: '2024-12-31T20:00:00.000Z',
         price: 99.99,
         seatsAvailable: 1000,
       };
@@ -53,7 +53,7 @@ describe('EventsService - Create Event', () => {
         name: 'Summer Music Festival',
         venue: 'Central Park',
         category: EventCategory.CONCERT,
-        dateTime: new Date('2024-12-31T20:00:00'),
+        dateTime: '2024-12-31T20:00:00.000Z',
         price: 99.99,
         seatsAvailable: 1000,
       };
@@ -69,7 +69,7 @@ describe('EventsService - Create Event', () => {
         name: '',
         venue: '',
         category: EventCategory.CONCERT,
-        dateTime: new Date(),
+        dateTime: '2024-12-31T20:00:00.000Z',
         price: 0,
         seatsAvailable: 0,
       };
@@ -83,7 +83,7 @@ describe('EventsService - Create Event', () => {
         name: 'Summer Music Festival',
         venue: 'Central Park',
         category: EventCategory.CONCERT,
-        dateTime: new Date('2024-12-31T20:00:00'),
+        dateTime: '2024-12-31T20:00:00.000Z',
         price: -10,
         seatsAvailable: 1000,
       };
@@ -97,7 +97,7 @@ describe('EventsService - Create Event', () => {
         name: 'Summer Music Festival',
         venue: 'Central Park',
         category: EventCategory.CONCERT,
-        dateTime: new Date('2024-12-31T20:00:00'),
+        dateTime: '2024-12-31T20:00:00.000Z',
         price: 99.99,
         seatsAvailable: -10,
       };
