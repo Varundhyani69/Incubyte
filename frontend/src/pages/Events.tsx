@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { eventsApi } from '../api/events';
 import type { Event } from '../types';
+import { EventsGridSkeleton } from '../components/LoadingSkeleton';
 
 export const Events = () => {
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [locationFilter, setLocationFilter] = useState('');
   const [dateFilter, setDateFilter] = useState('');
@@ -24,9 +25,8 @@ export const Events = () => {
       
       const data = await eventsApi.getAll(params);
       setEvents(data);
-      setError('');
     } catch (err: any) {
-      setError('Failed to load events');
+      toast.error('Failed to load events');
     } finally {
       setLoading(false);
     }
@@ -42,9 +42,11 @@ export const Events = () => {
       setLoading(true);
       const data = await eventsApi.search(searchQuery);
       setEvents(data);
-      setError('');
+      if (data.length === 0) {
+        toast('No events found matching your search', { icon: '🔍' });
+      }
     } catch (err: any) {
-      setError('Failed to search events');
+      toast.error('Failed to search events');
     } finally {
       setLoading(false);
     }
@@ -60,14 +62,6 @@ export const Events = () => {
       minute: '2-digit',
     });
   };
-
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center min-h-96">
-        <div className="text-gray-600">Loading events...</div>
-      </div>
-    );
-  }
 
   return (
     <div>
@@ -143,16 +137,14 @@ export const Events = () => {
           )}
         </div>
 
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4">
-            {error}
-          </div>
-        )}
-
         {/* Events Grid */}
-        {events.length === 0 ? (
+        {loading ? (
+          <EventsGridSkeleton />
+        ) : events.length === 0 ? (
           <div className="text-center py-12 bg-white rounded-lg shadow-sm">
-            <p className="text-gray-500">No events found</p>
+            <div className="text-6xl mb-4">🎭</div>
+            <p className="text-gray-500 text-lg">No events found</p>
+            <p className="text-gray-400 text-sm mt-2">Try adjusting your search or filters</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
