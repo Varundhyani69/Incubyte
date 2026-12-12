@@ -1,42 +1,53 @@
 import { apiClient } from './client';
 import type { Event } from '../types';
 
+interface EventsResponse {
+  message: string;
+  count: number;
+  events: Event[];
+}
+
+interface EventResponse {
+  message: string;
+  event: Event;
+}
+
 export const eventsApi = {
   getAll: async (params?: { location?: string; date?: string }): Promise<Event[]> => {
-    const { data } = await apiClient.get<Event[]>('/events', { params });
-    return data;
+    const { data } = await apiClient.get<EventsResponse>('/events', { params });
+    return data.events; // Extract events array from response
   },
 
   search: async (query: string): Promise<Event[]> => {
-    const { data } = await apiClient.get<Event[]>('/events/search', {
+    const { data } = await apiClient.get<EventsResponse>('/events/search', {
       params: { query },
     });
-    return data;
+    return data.events; // Extract events array from response
   },
 
-  getById: async (id: number): Promise<Event> => {
-    const { data } = await apiClient.get<Event>(`/events/${id}`);
-    return data;
+  getById: async (id: string): Promise<Event> => {
+    const { data } = await apiClient.get<EventResponse>(`/events/${id}`);
+    return data.event; // Extract event from response
   },
 
-  create: async (eventData: Omit<Event, 'id' | 'createdAt' | 'updatedAt' | 'availableSeats'>): Promise<Event> => {
-    const { data } = await apiClient.post<Event>('/events', eventData);
-    return data;
+  create: async (eventData: Partial<Event>): Promise<Event> => {
+    const { data } = await apiClient.post<EventResponse>('/events', eventData);
+    return data.event;
   },
 
-  update: async (id: number, eventData: Partial<Event>): Promise<Event> => {
-    const { data } = await apiClient.put<Event>(`/events/${id}`, eventData);
-    return data;
+  update: async (id: string, eventData: Partial<Event>): Promise<Event> => {
+    const { data } = await apiClient.put<EventResponse>(`/events/${id}`, eventData);
+    return data.event;
   },
 
-  delete: async (id: number): Promise<void> => {
+  delete: async (id: string): Promise<void> => {
     await apiClient.delete(`/events/${id}`);
   },
 
-  addSeats: async (id: number, additionalSeats: number): Promise<Event> => {
-    const { data } = await apiClient.patch<Event>(`/events/${id}/add-seats`, {
+  addSeats: async (id: string, additionalSeats: number): Promise<Event> => {
+    const { data } = await apiClient.patch<EventResponse>(`/events/${id}/add-seats`, {
       additionalSeats,
     });
-    return data;
+    return data.event;
   },
 };

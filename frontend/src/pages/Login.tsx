@@ -22,7 +22,7 @@ export const Login = () => {
     try {
       const response = await authApi.login(data.email, data.password);
       login(response.token, response.user);
-      toast.success(`Welcome back, ${response.user.name}!`);
+      toast.success(`Welcome back!`);
       navigate('/events');
     } catch (err: any) {
       const errorMessage = err.response?.data?.error || 'Failed to login. Please check your credentials.';

@@ -20,9 +20,9 @@ export const Register = () => {
 
   const onSubmit = async (data: RegisterFormData) => {
     try {
-      const response = await authApi.register(data.email, data.password, data.name);
+      const response = await authApi.register(data.email, data.password);
       login(response.token, response.user);
-      toast.success(`Welcome, ${data.name}! Your account has been created.`);
+      toast.success(`Welcome! Your account has been created.`);
       navigate('/events');
     } catch (err: any) {
       const errorMessage = err.response?.data?.error || 'Failed to register. Please try again.';
@@ -47,24 +47,6 @@ export const Register = () => {
         
         <form className="mt-8 space-y-6" onSubmit={handleSubmit(onSubmit)}>
           <div className="rounded-md shadow-sm space-y-4">
-            <div>
-              <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
-                Full name
-              </label>
-              <input
-                {...register('name')}
-                id="name"
-                type="text"
-                className={`appearance-none relative block w-full px-3 py-2 border ${
-                  errors.name ? 'border-red-300' : 'border-gray-300'
-                } placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm`}
-                placeholder="Full name"
-              />
-              {errors.name && (
-                <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>
-              )}
-            </div>
-            
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
                 Email address
