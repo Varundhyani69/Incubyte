@@ -22,9 +22,10 @@ function App() {
             {/* Home gets its own full-width layout (hero must bleed edge-to-edge) */}
             <Route path="/" element={<Home />} />
 
+            {/* Login and Register are standalone split-panel pages */}
             {/* All other pages use the standard Layout with navbar */}
-            <Route path="/login"    element={<Layout><PublicRoute><Login /></PublicRoute></Layout>} />
-            <Route path="/register" element={<Layout><PublicRoute><Register /></PublicRoute></Layout>} />
+            <Route path="/login"    element={<PublicRoute><Login /></PublicRoute>} />
+            <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
             <Route path="/events"   element={<Layout><Events /></Layout>} />
             <Route path="/events/:id" element={<Layout><EventDetails /></Layout>} />
             <Route path="/bookings" element={<Layout><ProtectedRoute><Bookings /></ProtectedRoute></Layout>} />
