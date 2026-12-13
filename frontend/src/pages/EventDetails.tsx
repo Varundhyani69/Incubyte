@@ -98,7 +98,6 @@ export const EventDetails = () => {
   const price = typeof event.price === 'string' ? parseFloat(event.price) : event.price;
   const totalAmount = price * tickets;
   const isPast = new Date(event.dateTime) < new Date();
-  const isAvailable = !isPast && event.seatsAvailable > 0;
 
   const categoryColors: Record<string, string> = {
     concert: 'bg-purple-100 text-purple-700',

@@ -8,7 +8,7 @@ import { authApi } from '../api/auth';
 import { loginSchema, type LoginFormData } from '../utils/validation';
 
 export const Login = () => {
-  const { login, isAdmin } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
 
