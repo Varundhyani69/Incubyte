@@ -6,6 +6,17 @@ A production-grade, full-stack event ticket booking system built with **Test-Dri
 [![Coverage](https://img.shields.io/badge/coverage-96%25%20services-green)]()
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue)]()
 
+## 🌐 Live Demo
+
+- **Frontend:** [https://event-booking-frontend.onrender.com](https://event-booking-frontend.onrender.com)
+- **Backend API:** [https://event-booking-backend.onrender.com/api](https://event-booking-backend.onrender.com/api)
+
+**Demo Credentials:**
+- Admin: `admin@eventbooking.com` / `Admin@123`
+- User: `user@eventbooking.com` / `User@123`
+
+> ⚠️ **Note:** Free tier services sleep after inactivity. First request may take 50+ seconds to wake up.
+
 ## 🎯 Project Overview
 
 This system allows users to browse events, book tickets, and manage bookings, while administrators can create and manage events. Built with modern web technologies and following industry best practices, featuring JWT authentication, role-based authorization, and **race condition prevention** for concurrent bookings.
