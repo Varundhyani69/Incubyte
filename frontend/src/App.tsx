@@ -18,54 +18,27 @@ function App() {
     <ErrorBoundary>
       <AuthProvider>
         <BrowserRouter>
-          <Layout>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
-              <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
-              <Route path="/events" element={<Events />} />
-              <Route path="/events/:id" element={<EventDetails />} />
-              <Route
-                path="/bookings"
-                element={
-                  <ProtectedRoute>
-                    <Bookings />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin"
-                element={
-                  <ProtectedRoute adminOnly>
-                    <Admin />
-                  </ProtectedRoute>
-                }
-              />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </Layout>
+          <Routes>
+            {/* Home gets its own full-width layout (hero must bleed edge-to-edge) */}
+            <Route path="/" element={<Home />} />
+
+            {/* All other pages use the standard Layout with navbar */}
+            <Route path="/login"    element={<Layout><PublicRoute><Login /></PublicRoute></Layout>} />
+            <Route path="/register" element={<Layout><PublicRoute><Register /></PublicRoute></Layout>} />
+            <Route path="/events"   element={<Layout><Events /></Layout>} />
+            <Route path="/events/:id" element={<Layout><EventDetails /></Layout>} />
+            <Route path="/bookings" element={<Layout><ProtectedRoute><Bookings /></ProtectedRoute></Layout>} />
+            <Route path="/admin"    element={<Layout><ProtectedRoute adminOnly><Admin /></ProtectedRoute></Layout>} />
+            <Route path="*"         element={<Navigate to="/" replace />} />
+          </Routes>
+
           <Toaster
             position="top-right"
             toastOptions={{
               duration: 3000,
-              style: {
-                background: '#363636',
-                color: '#fff',
-              },
-              success: {
-                duration: 3000,
-                iconTheme: {
-                  primary: '#10b981',
-                  secondary: '#fff',
-                },
-              },
-              error: {
-                duration: 4000,
-                iconTheme: {
-                  primary: '#ef4444',
-                  secondary: '#fff',
-                },
-              },
+              style: { background: '#1e1b4b', color: '#fff', borderRadius: '10px' },
+              success: { iconTheme: { primary: '#10b981', secondary: '#fff' } },
+              error:   { duration: 4000, iconTheme: { primary: '#ef4444', secondary: '#fff' } },
             }}
           />
         </BrowserRouter>

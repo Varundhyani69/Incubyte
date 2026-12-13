@@ -32,11 +32,20 @@ export function ImageUpload({ value, onChange }: ImageUploadProps) {
       toast.success('Image uploaded');
     } catch (err: any) {
       setPreview(value ?? null); // revert preview on failure
-      const msg =
-        err.response?.data?.error?.message ||
-        err.message ||
-        'Image upload failed';
-      toast.error(msg);
+      
+      // Check if service is unavailable (Cloudinary not configured)
+      if (err.response?.status === 503) {
+        toast.error('Image upload is optional - you can create events without images');
+        // Clear the preview so user can proceed without image
+        setPreview(null);
+        onChange('');
+      } else {
+        const msg =
+          err.response?.data?.error?.message ||
+          err.message ||
+          'Image upload failed - you can still create the event without an image';
+        toast.error(msg);
+      }
     } finally {
       setUploading(false);
     }

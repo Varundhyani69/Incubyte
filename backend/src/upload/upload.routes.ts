@@ -23,6 +23,9 @@ const upload = multer({
  * POST /api/upload/event-image
  * Admin only. Accepts a single image file in the "image" field.
  * Returns { url } — the Cloudinary secure URL.
+ * 
+ * Note: If Cloudinary is not configured, this endpoint will return an error.
+ * Image uploads are optional - events can be created without images.
  */
 router.post(
   '/event-image',
@@ -33,6 +36,17 @@ router.post(
     try {
       if (!req.file) {
         res.status(400).json({ error: { code: 'NO_FILE', message: 'No image file provided' } });
+        return;
+      }
+
+      // Check if Cloudinary is configured
+      if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY) {
+        res.status(503).json({ 
+          error: { 
+            code: 'SERVICE_UNAVAILABLE', 
+            message: 'Image upload service is not configured. You can still create events without images.' 
+          } 
+        });
         return;
       }
 
