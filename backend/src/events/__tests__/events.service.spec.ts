@@ -26,11 +26,11 @@ describe('EventsService - Create Event', () => {
   describe('create', () => {
     it('should create event with valid data', async () => {
       const eventData = {
-        eventCode: 'CONCERT2024',
+        eventCode: 'CONCERT2027',
         name: 'Summer Music Festival',
         venue: 'Central Park',
         category: EventCategory.CONCERT,
-        dateTime: '2024-12-31T20:00:00.000Z',
+        dateTime: '2027-12-31T20:00:00.000Z',
         price: 99.99,
         seatsAvailable: 1000,
       };
@@ -39,7 +39,7 @@ describe('EventsService - Create Event', () => {
 
       expect(event).toBeDefined();
       expect(event.id).toBeDefined();
-      expect(event.eventCode).toBe('CONCERT2024');
+      expect(event.eventCode).toBe('CONCERT2027');
       expect(event.name).toBe('Summer Music Festival');
       expect(event.venue).toBe('Central Park');
       expect(event.category).toBe(EventCategory.CONCERT);
@@ -49,11 +49,11 @@ describe('EventsService - Create Event', () => {
 
     it('should reject duplicate event code', async () => {
       const eventData = {
-        eventCode: 'CONCERT2024',
+        eventCode: 'CONCERT2027',
         name: 'Summer Music Festival',
         venue: 'Central Park',
         category: EventCategory.CONCERT,
-        dateTime: '2024-12-31T20:00:00.000Z',
+        dateTime: '2027-12-31T20:00:00.000Z',
         price: 99.99,
         seatsAvailable: 1000,
       };
@@ -69,7 +69,7 @@ describe('EventsService - Create Event', () => {
         name: '',
         venue: '',
         category: EventCategory.CONCERT,
-        dateTime: '2024-12-31T20:00:00.000Z',
+        dateTime: '2027-12-31T20:00:00.000Z',
         price: 0,
         seatsAvailable: 0,
       };
@@ -79,11 +79,11 @@ describe('EventsService - Create Event', () => {
 
     it('should reject negative price', async () => {
       const eventData = {
-        eventCode: 'CONCERT2024',
+        eventCode: 'CONCERT2027',
         name: 'Summer Music Festival',
         venue: 'Central Park',
         category: EventCategory.CONCERT,
-        dateTime: '2024-12-31T20:00:00.000Z',
+        dateTime: '2027-12-31T20:00:00.000Z',
         price: -10,
         seatsAvailable: 1000,
       };
@@ -93,17 +93,32 @@ describe('EventsService - Create Event', () => {
 
     it('should reject negative or zero seats', async () => {
       const eventData = {
-        eventCode: 'CONCERT2024',
+        eventCode: 'CONCERT2027',
         name: 'Summer Music Festival',
         venue: 'Central Park',
         category: EventCategory.CONCERT,
-        dateTime: '2024-12-31T20:00:00.000Z',
+        dateTime: '2027-12-31T20:00:00.000Z',
         price: 99.99,
         seatsAvailable: -10,
       };
 
       await expect(eventsService.create(eventData)).rejects.toThrow(
         'Seats available must be positive',
+      );
+    });
+
+    it('should reject creating an event in the past', async () => {
+      const eventData = {
+        eventCode: 'PAST2024',
+        name: 'Past Event',
+        venue: 'Somewhere',
+        category: EventCategory.CONCERT,
+        dateTime: '2024-01-01T00:00:00.000Z',
+        price: 10,
+        seatsAvailable: 100,
+      };
+      await expect(eventsService.create(eventData)).rejects.toThrow(
+        'Cannot create an event in the past',
       );
     });
   });

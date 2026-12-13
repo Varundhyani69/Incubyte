@@ -81,7 +81,10 @@ export const errorHandler = (
     err.message.includes('Not enough seats') ||
     err.message.includes('Cannot book') ||
     err.message.includes('Cannot cancel') ||
-    err.message.includes('already cancelled')
+    err.message.includes('already cancelled') ||
+    err.message.includes('already have an active booking') ||
+    err.message.includes('Cannot create an event in the past') ||
+    err.message.includes('Cannot book more than')
   ) {
     res.status(400).json({
       error: {

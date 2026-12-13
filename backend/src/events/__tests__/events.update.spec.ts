@@ -24,11 +24,11 @@ describe('EventsService - Update, Delete, Add Seats', () => {
     await eventRepository.query('TRUNCATE TABLE events CASCADE');
     
     testEvent = await eventsService.create({
-      eventCode: 'TEST2024',
+      eventCode: 'TEST2027',
       name: 'Test Event',
       venue: 'Test Venue',
       category: EventCategory.CONCERT,
-      dateTime: '2024-12-31T20:00:00.000Z',
+      dateTime: '2027-12-31T20:00:00.000Z',
       price: 50.00,
       seatsAvailable: 100,
     });
@@ -43,22 +43,22 @@ describe('EventsService - Update, Delete, Add Seats', () => {
 
       expect(updated.name).toBe('Updated Event');
       expect(parseFloat(updated.price.toString())).toBe(75.00);
-      expect(updated.eventCode).toBe('TEST2024'); // Unchanged
+      expect(updated.eventCode).toBe('TEST2027'); // Unchanged
     });
 
     it('should reject duplicate event code on update', async () => {
       await eventsService.create({
-        eventCode: 'ANOTHER2024',
+        eventCode: 'ANOTHER2027',
         name: 'Another Event',
         venue: 'Another Venue',
         category: EventCategory.SPORTS,
-        dateTime: '2024-11-15T18:00:00.000Z',
+        dateTime: '2027-11-15T18:00:00.000Z',
         price: 60.00,
         seatsAvailable: 200,
       });
 
       await expect(
-        eventsService.update(testEvent.id, { eventCode: 'ANOTHER2024' }),
+        eventsService.update(testEvent.id, { eventCode: 'ANOTHER2027' }),
       ).rejects.toThrow('Event code already exists');
     });
 

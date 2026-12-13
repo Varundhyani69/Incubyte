@@ -12,22 +12,34 @@ interface EventResponse {
   event: Event;
 }
 
+export interface AdminStats {
+  totalEvents: number;
+  totalUsers: number;
+  totalBookings: number;
+  confirmedBookings: number;
+  cancelledBookings: number;
+  cancellationRate: number;
+  totalRevenue: number;
+  revenueByCategory: Record<string, number>;
+  topEvents: { name: string; tickets: number; revenue: number }[];
+}
+
 export const eventsApi = {
-  getAll: async (params?: { location?: string; date?: string }): Promise<Event[]> => {
+  getAll: async (params?: Record<string, string>): Promise<Event[]> => {
     const { data } = await apiClient.get<EventsResponse>('/events', { params });
-    return data.events; // Extract events array from response
+    return data.events;
   },
 
   search: async (query: string): Promise<Event[]> => {
     const { data } = await apiClient.get<EventsResponse>('/events/search', {
-      params: { query },
+      params: { name: query },
     });
-    return data.events; // Extract events array from response
+    return data.events;
   },
 
   getById: async (id: string): Promise<Event> => {
     const { data } = await apiClient.get<EventResponse>(`/events/${id}`);
-    return data.event; // Extract event from response
+    return data.event;
   },
 
   create: async (eventData: Partial<Event>): Promise<Event> => {
@@ -46,8 +58,13 @@ export const eventsApi = {
 
   addSeats: async (id: string, additionalSeats: number): Promise<Event> => {
     const { data } = await apiClient.patch<EventResponse>(`/events/${id}/add-seats`, {
-      seats: additionalSeats, // Backend expects 'seats' not 'additionalSeats'
+      seats: additionalSeats,
     });
     return data.event;
+  },
+
+  getAdminStats: async (): Promise<AdminStats> => {
+    const { data } = await apiClient.get<{ stats: AdminStats }>('/admin/stats');
+    return data.stats;
   },
 };

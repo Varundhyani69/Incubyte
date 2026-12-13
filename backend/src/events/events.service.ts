@@ -30,6 +30,11 @@ export class EventsService {
       throw new Error('Event code already exists');
     }
 
+    // Prevent creating events in the past
+    if (new Date(validatedData.dateTime) < new Date()) {
+      throw new Error('Cannot create an event in the past');
+    }
+
     // Create new event
     const event = this.eventRepository.create({
       eventCode: validatedData.eventCode,

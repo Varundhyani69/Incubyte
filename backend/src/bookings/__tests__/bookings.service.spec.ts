@@ -77,8 +77,20 @@ describe('BookingsService - Book Tickets', () => {
     });
 
     it('should reject booking more tickets than available', async () => {
+      // Create event with only 5 seats, try to book 6 (under the 10-ticket cap)
+      const tinyEvent = eventRepository.create({
+        eventCode: 'TINY2027',
+        name: 'Tiny Event',
+        venue: 'Tiny Venue',
+        category: EventCategory.CONCERT,
+        dateTime: new Date(Date.now() + 86400000),
+        price: 50.00,
+        seatsAvailable: 5,
+      });
+      await eventRepository.save(tinyEvent);
+
       await expect(
-        bookingsService.bookTickets(testUser.id, testEvent.id, 101),
+        bookingsService.bookTickets(testUser.id, tinyEvent.id, 6),
       ).rejects.toThrow('Not enough seats available');
     });
 
@@ -110,6 +122,19 @@ describe('BookingsService - Book Tickets', () => {
       await expect(
         bookingsService.bookTickets(testUser.id, testEvent.id, -5),
       ).rejects.toThrow('Ticket count must be at least 1');
+    });
+
+    it('should reject booking more than 10 tickets', async () => {
+      await expect(
+        bookingsService.bookTickets(testUser.id, testEvent.id, 11),
+      ).rejects.toThrow('Cannot book more than 10 tickets per booking');
+    });
+
+    it('should reject duplicate active booking for the same event', async () => {
+      await bookingsService.bookTickets(testUser.id, testEvent.id, 1);
+      await expect(
+        bookingsService.bookTickets(testUser.id, testEvent.id, 1),
+      ).rejects.toThrow('You already have an active booking for this event');
     });
 
     it('should reject unauthenticated users', async () => {

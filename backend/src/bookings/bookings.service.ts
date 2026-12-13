@@ -14,6 +14,10 @@ export class BookingsService {
       throw new Error('Ticket count must be at least 1');
     }
 
+    if (tickets > 10) {
+      throw new Error('Cannot book more than 10 tickets per booking');
+    }
+
     // Use query runner for transaction with pessimistic locking
     const queryRunner = AppDataSource.createQueryRunner();
     await queryRunner.connect();
@@ -40,6 +44,14 @@ export class BookingsService {
       // Check if event is in the past
       if (new Date(event.dateTime) < new Date()) {
         throw new Error('Cannot book tickets for past events');
+      }
+
+      // Prevent duplicate active booking for the same event
+      const existingBooking = await queryRunner.manager.findOne(Booking, {
+        where: { userId, eventId, status: BookingStatus.CONFIRMED },
+      });
+      if (existingBooking) {
+        throw new Error('You already have an active booking for this event');
       }
 
       // Check if enough seats available

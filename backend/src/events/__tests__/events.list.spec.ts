@@ -24,31 +24,31 @@ describe('EventsService - List and Search Events', () => {
     
     // Seed test data
     await eventsService.create({
-      eventCode: 'CONCERT2024',
+      eventCode: 'CONCERT2027',
       name: 'Summer Music Festival',
       venue: 'Central Park',
       category: EventCategory.CONCERT,
-      dateTime: '2024-12-31T20:00:00.000Z',
+      dateTime: '2027-12-31T20:00:00.000Z',
       price: 99.99,
       seatsAvailable: 1000,
     });
 
     await eventsService.create({
-      eventCode: 'SPORTS2024',
+      eventCode: 'SPORTS2027',
       name: 'Football Championship',
       venue: 'Stadium Arena',
       category: EventCategory.SPORTS,
-      dateTime: '2024-11-15T18:00:00.000Z',
+      dateTime: '2027-11-15T18:00:00.000Z',
       price: 75.50,
       seatsAvailable: 5000,
     });
 
     await eventsService.create({
-      eventCode: 'THEATRE2024',
+      eventCode: 'THEATRE2027',
       name: 'Shakespeare Night',
       venue: 'Royal Theatre',
       category: EventCategory.THEATRE,
-      dateTime: '2024-10-20T19:30:00.000Z',
+      dateTime: '2027-10-20T19:30:00.000Z',
       price: 45.00,
       seatsAvailable: 300,
     });
@@ -108,8 +108,8 @@ describe('EventsService - List and Search Events', () => {
 
     it('should filter by date range', async () => {
       const events = await eventsService.search({
-        startDate: '2024-11-01T00:00:00.000Z',
-        endDate: '2024-12-31T23:59:59.000Z',
+        startDate: '2027-11-01T00:00:00.000Z',
+        endDate: '2027-12-31T23:59:59.000Z',
       });
 
       expect(events.length).toBeGreaterThanOrEqual(1);
@@ -118,10 +118,10 @@ describe('EventsService - List and Search Events', () => {
       events.forEach((event) => {
         const eventDate = new Date(event.dateTime);
         expect(eventDate.getTime()).toBeGreaterThanOrEqual(
-          new Date('2024-11-01T00:00:00.000Z').getTime(),
+          new Date('2027-11-01T00:00:00.000Z').getTime(),
         );
         expect(eventDate.getTime()).toBeLessThanOrEqual(
-          new Date('2024-12-31T23:59:59.000Z').getTime(),
+          new Date('2027-12-31T23:59:59.000Z').getTime(),
         );
       });
     });

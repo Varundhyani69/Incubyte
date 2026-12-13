@@ -6,6 +6,40 @@ import { bookingsApi } from '../api/bookings';
 import type { Event } from '../types';
 import { useAuth } from '../context/AuthContext';
 
+function EventDetailSkeleton() {
+  return (
+    <div className="max-w-3xl mx-auto animate-pulse">
+      <div className="h-4 bg-gray-200 rounded w-32 mb-6" />
+      <div className="bg-white rounded-xl shadow-sm p-8">
+        <div className="h-8 bg-gray-200 rounded w-2/3 mb-3" />
+        <div className="h-5 bg-gray-200 rounded w-24 mb-6" />
+        <div className="grid grid-cols-2 gap-6 mb-8">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="flex gap-3">
+              <div className="w-8 h-8 bg-gray-200 rounded-full flex-shrink-0" />
+              <div className="flex-1 space-y-2">
+                <div className="h-4 bg-gray-200 rounded w-24" />
+                <div className="h-4 bg-gray-200 rounded w-36" />
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="border-t pt-6">
+          <div className="h-6 bg-gray-200 rounded w-40 mb-4" />
+          <div className="h-10 bg-gray-200 rounded w-full" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SeatAvailability({ seats }: { seats: number }) {
+  if (seats === 0) return <span className="text-sm font-semibold text-red-600">Sold out</span>;
+  if (seats <= 20) return <span className="text-sm font-semibold text-red-600">Only {seats} left!</span>;
+  if (seats <= 100) return <span className="text-sm font-semibold text-yellow-600">{seats} seats available</span>;
+  return <span className="text-sm font-semibold text-green-600">{seats} seats available</span>;
+}
+
 export const EventDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -26,189 +60,145 @@ export const EventDetails = () => {
       const data = await eventsApi.getById(id!);
       setEvent(data);
     } catch (err: any) {
-      const errorMsg =
-        err.response?.data?.error?.message ||
-        err.response?.data?.message ||
-        err.message ||
-        'Failed to load event details';
-      toast.error(errorMsg);
+      const msg = err.response?.data?.error?.message || err.message || 'Failed to load event';
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
   };
 
   const handleBooking = async () => {
-    if (!isAuthenticated) {
-      navigate('/login');
-      return;
-    }
-
+    if (!isAuthenticated) { navigate('/login'); return; }
     if (!event || tickets < 1 || tickets > event.seatsAvailable) {
       toast.error('Invalid number of tickets');
       return;
     }
-
     try {
       setBookingLoading(true);
       await bookingsApi.book(event.id, tickets);
-      toast.success(`Successfully booked ${tickets} ticket${tickets > 1 ? 's' : ''}!`);
+      toast.success(`🎉 Booked ${tickets} ticket${tickets > 1 ? 's' : ''}!`);
       await loadEvent();
       setTimeout(() => navigate('/bookings'), 1500);
     } catch (err: any) {
-      const errorMsg =
-        err.response?.data?.error?.message ||
-        err.response?.data?.message ||
-        err.message ||
-        'Failed to book tickets. Please try again.';
-      toast.error(errorMsg);
+      const msg = err.response?.data?.error?.message || err.response?.data?.message || err.message || 'Booking failed';
+      toast.error(msg);
     } finally {
       setBookingLoading(false);
     }
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
+  const formatDate = (dateString: string) =>
+    new Date(dateString).toLocaleDateString('en-US', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit',
     });
-  };
 
-  const formatPrice = (price: string | number) =>
-    typeof price === 'string' ? parseFloat(price) : price;
+  if (loading) return <EventDetailSkeleton />;
+  if (!event) return <div className="text-center py-12 text-gray-500">Event not found</div>;
 
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center min-h-96">
-        <div className="text-gray-600">Loading event details...</div>
-      </div>
-    );
-  }
-
-  if (!event) {
-    return (
-      <div className="text-center py-12">
-        <p className="text-gray-500">Event not found</p>
-      </div>
-    );
-  }
-
-  const price = formatPrice(event.price);
+  const price = typeof event.price === 'string' ? parseFloat(event.price) : event.price;
   const totalAmount = price * tickets;
-  const isAvailable = event.seatsAvailable > 0;
+  const isPast = new Date(event.dateTime) < new Date();
+  const isAvailable = !isPast && event.seatsAvailable > 0;
+
+  const categoryColors: Record<string, string> = {
+    concert: 'bg-purple-100 text-purple-700',
+    sports: 'bg-green-100 text-green-700',
+    conference: 'bg-blue-100 text-blue-700',
+    theatre: 'bg-orange-100 text-orange-700',
+  };
 
   return (
     <div className="max-w-3xl mx-auto">
-      <button
-        onClick={() => navigate('/events')}
-        className="mb-6 text-indigo-600 hover:text-indigo-800 flex items-center"
-      >
-        ← Back to Events
-      </button>
-
-      <div className="bg-white rounded-lg shadow-md overflow-hidden">
+      <div className="bg-white rounded-xl shadow-sm overflow-hidden">
         <div className="p-8">
-          {/* Header */}
-          <div className="flex items-start justify-between mb-4">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">{event.name}</h1>
-              <span className="inline-block mt-2 px-3 py-1 bg-indigo-100 text-indigo-800 text-sm font-semibold rounded-full capitalize">
-                {event.category}
-              </span>
-            </div>
-            {!isAvailable && (
-              <span className="px-3 py-1 bg-red-100 text-red-800 text-sm font-semibold rounded-full">
-                Sold Out
+          {/* Title row */}
+          <div className="flex items-start justify-between gap-4 mb-2">
+            <h1 className="text-3xl font-bold text-gray-900 leading-tight">{event.name}</h1>
+            {isPast && (
+              <span className="flex-shrink-0 px-3 py-1 bg-gray-200 text-gray-500 rounded-full text-sm font-semibold">
+                Event Ended
               </span>
             )}
           </div>
 
-          {/* Event Code */}
-          <p className="text-sm text-gray-400 mb-6">Code: {event.eventCode}</p>
+          <div className="flex items-center gap-2 mb-6">
+            <span className={`px-3 py-1 rounded-full text-sm font-semibold capitalize ${categoryColors[event.category] ?? 'bg-gray-100 text-gray-600'}`}>
+              {event.category}
+            </span>
+            <span className="text-xs text-gray-400">Code: {event.eventCode}</span>
+          </div>
 
-          {/* Details Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-            <div className="space-y-4">
-              <div className="flex items-start">
-                <span className="text-2xl mr-3">📍</span>
-                <div>
-                  <div className="font-semibold text-gray-900">Venue</div>
-                  <div className="text-gray-700">{event.venue}</div>
-                </div>
-              </div>
-
-              <div className="flex items-start">
-                <span className="text-2xl mr-3">📅</span>
-                <div>
-                  <div className="font-semibold text-gray-900">Date & Time</div>
-                  <div className="text-gray-700">{formatDate(event.dateTime)}</div>
-                </div>
+          {/* Details grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
+            <div className="flex items-start gap-3">
+              <span className="text-2xl">📍</span>
+              <div>
+                <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-0.5">Venue</div>
+                <div className="text-gray-800">{event.venue}</div>
               </div>
             </div>
-
-            <div className="space-y-4">
-              <div className="flex items-start">
-                <span className="text-2xl mr-3">🎫</span>
-                <div>
-                  <div className="font-semibold text-gray-900">Availability</div>
-                  <div className="text-gray-700">
-                    {isAvailable ? `${event.seatsAvailable} seats available` : 'No seats available'}
-                  </div>
-                </div>
+            <div className="flex items-start gap-3">
+              <span className="text-2xl">📅</span>
+              <div>
+                <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-0.5">Date & Time</div>
+                <div className="text-gray-800">{formatDate(event.dateTime)}</div>
               </div>
-
-              <div className="flex items-start">
-                <span className="text-2xl mr-3">💰</span>
-                <div>
-                  <div className="font-semibold text-gray-900">Price</div>
-                  <div className="text-xl font-bold text-indigo-600">
-                    ${price.toFixed(2)} per ticket
-                  </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <span className="text-2xl">🎫</span>
+              <div>
+                <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-0.5">Availability</div>
+                <SeatAvailability seats={event.seatsAvailable} />
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <span className="text-2xl">💰</span>
+              <div>
+                <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-0.5">Price per ticket</div>
+                <div className="text-2xl font-bold text-indigo-600">
+                  {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price)}
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Booking Section */}
+          {/* Booking section */}
           <div className="border-t pt-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">Book Your Tickets</h2>
+            <h2 className="text-lg font-semibold text-gray-900 mb-4">Book Tickets</h2>
 
             {!isAuthenticated ? (
               <p className="text-sm text-gray-600">
-                Please{' '}
-                <button
-                  onClick={() => navigate('/login')}
-                  className="text-indigo-600 font-semibold hover:underline"
-                >
-                  login
+                <button onClick={() => navigate('/login')} className="text-indigo-600 font-semibold hover:underline">
+                  Sign in
                 </button>{' '}
                 to book tickets.
               </p>
-            ) : isAvailable ? (
+            ) : isPast ? (
+              <p className="text-gray-500 text-sm">This event has already taken place.</p>
+            ) : event.seatsAvailable === 0 ? (
+              <p className="text-red-600 font-semibold text-sm">This event is sold out.</p>
+            ) : (
               <>
-                <div className="flex items-end gap-4 mb-4">
+                <div className="flex items-end gap-4 mb-5">
                   <div className="flex-1">
-                    <label htmlFor="tickets" className="block text-sm font-medium text-gray-700 mb-2">
-                      Number of Tickets
+                    <label htmlFor="tickets" className="block text-sm font-medium text-gray-700 mb-1.5">
+                      Number of Tickets <span className="text-xs text-gray-400">(max 10)</span>
                     </label>
                     <input
                       id="tickets"
                       type="number"
                       min="1"
-                      max={event.seatsAvailable}
+                      max={Math.min(event.seatsAvailable, 10)}
                       value={tickets}
-                      onChange={(e) => setTickets(Number(e.target.value))}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      onChange={(e) => setTickets(Math.max(1, Math.min(10, Number(e.target.value))))}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                      aria-label="Number of tickets"
                     />
                   </div>
-
                   <div className="flex-1">
-                    <div className="text-sm font-medium text-gray-700 mb-2">Total Amount</div>
+                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Total</div>
                     <div className="text-2xl font-bold text-indigo-600">
-                      ${totalAmount.toFixed(2)}
+                      {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(totalAmount)}
                     </div>
                   </div>
                 </div>
@@ -216,13 +206,12 @@ export const EventDetails = () => {
                 <button
                   onClick={handleBooking}
                   disabled={bookingLoading}
-                  className="w-full py-3 bg-indigo-600 text-white font-semibold rounded-md hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="w-full py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed active:scale-98 transition-all"
+                  aria-label={`Confirm booking of ${tickets} ticket${tickets > 1 ? 's' : ''}`}
                 >
-                  {bookingLoading ? 'Processing...' : 'Confirm Booking'}
+                  {bookingLoading ? 'Processing…' : 'Confirm Booking'}
                 </button>
               </>
-            ) : (
-              <p className="text-gray-500">This event is sold out.</p>
             )}
           </div>
         </div>
