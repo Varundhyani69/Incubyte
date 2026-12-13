@@ -46,6 +46,9 @@ export class Event {
   @Column({ name: 'seats_available', type: 'integer' })
   seatsAvailable!: number;
 
+  @Column({ name: 'image_url', nullable: true, type: 'text' })
+  imageUrl?: string;
+
   @OneToMany(() => Booking, (booking) => booking.event)
   bookings!: Booking[];
 

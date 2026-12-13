@@ -44,6 +44,7 @@ export class EventsService {
       dateTime: validatedData.dateTime,
       price: validatedData.price,
       seatsAvailable: validatedData.seatsAvailable,
+      ...(validatedData.imageUrl && { imageUrl: validatedData.imageUrl }),
     });
 
     // Save to database

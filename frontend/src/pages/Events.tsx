@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { eventsApi } from '../api/events';
 import type { Event } from '../types';
 import { EventsGridSkeleton } from '../components/LoadingSkeleton';
+import { EventImage } from '../components/EventImage';
 
 const CATEGORIES = ['concert', 'conference', 'sports', 'theatre'] as const;
 const POLL_INTERVAL = 30_000; // 30 seconds
@@ -280,16 +281,17 @@ export const Events = () => {
               return (
                 <div
                   key={event.id}
-                  className={`bg-white rounded-xl border overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 ${
+                  className={`bg-white rounded-xl border overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 group ${
                     isPast ? 'border-gray-200 opacity-75' : 'border-gray-200 shadow-sm'
                   }`}
                 >
-                  {/* Category ribbon */}
-                  <div className={`h-1.5 ${
-                    event.category === 'concert' ? 'bg-purple-500' :
-                    event.category === 'sports' ? 'bg-green-500' :
-                    event.category === 'conference' ? 'bg-blue-500' : 'bg-orange-500'
-                  }`} />
+                  {/* Image / placeholder */}
+                  <EventImage
+                    imageUrl={event.imageUrl}
+                    category={event.category}
+                    name={event.name}
+                    heightClass="h-44"
+                  />
 
                   <div className="p-5">
                     <div className="flex items-start justify-between mb-3">

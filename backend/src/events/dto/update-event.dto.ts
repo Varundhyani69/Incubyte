@@ -1,4 +1,4 @@
-import { IsString, IsEnum, IsNumber, IsDateString, Min, MinLength, IsOptional } from 'class-validator';
+import { IsString, IsEnum, IsNumber, IsDateString, Min, MinLength, IsOptional, IsUrl } from 'class-validator';
 import { EventCategory } from '../../database/entities';
 
 export class UpdateEventDto {
@@ -34,4 +34,8 @@ export class UpdateEventDto {
   @IsNumber()
   @Min(1)
   seatsAvailable?: number;
+
+  @IsOptional()
+  @IsUrl({}, { message: 'imageUrl must be a valid URL' })
+  imageUrl?: string;
 }

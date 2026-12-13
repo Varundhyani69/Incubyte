@@ -13,6 +13,7 @@ export interface Event {
   dateTime: string;
   price: string | number;
   seatsAvailable: number;
+  imageUrl?: string;
   createdAt: string;
   updatedAt: string;
 }

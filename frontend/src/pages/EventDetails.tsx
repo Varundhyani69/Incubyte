@@ -5,6 +5,7 @@ import { eventsApi } from '../api/events';
 import { bookingsApi } from '../api/bookings';
 import type { Event } from '../types';
 import { useAuth } from '../context/AuthContext';
+import { EventImage } from '../components/EventImage';
 
 function EventDetailSkeleton() {
   return (
@@ -109,6 +110,13 @@ export const EventDetails = () => {
   return (
     <div className="max-w-3xl mx-auto">
       <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+        {/* Banner image */}
+        <EventImage
+          imageUrl={event.imageUrl}
+          category={event.category}
+          name={event.name}
+          heightClass="h-56 md:h-72"
+        />
         <div className="p-8">
           {/* Title row */}
           <div className="flex items-start justify-between gap-4 mb-2">

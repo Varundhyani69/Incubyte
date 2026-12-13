@@ -23,7 +23,7 @@ const databaseConfig = process.env.DATABASE_URL
 
 export const AppDataSource = new DataSource({
   ...databaseConfig,
-  synchronize: process.env.NODE_ENV === 'development', // Auto-sync schema in dev only
+  synchronize: ['development', 'test'].includes(process.env.NODE_ENV ?? ''), // Auto-sync in dev + test
   logging: process.env.NODE_ENV === 'development',
   entities: [__dirname + '/../database/entities/*.entity{.ts,.js}'],
   migrations: [__dirname + '/../database/migrations/*{.ts,.js}'],

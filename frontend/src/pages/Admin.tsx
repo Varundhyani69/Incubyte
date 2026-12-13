@@ -4,6 +4,8 @@ import { eventsApi, type AdminStats } from '../api/events';
 import type { Event } from '../types';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { TableRowSkeleton } from '../components/LoadingSkeleton';
+import { ImageUpload } from '../components/ImageUpload';
+import { EventImage } from '../components/EventImage';
 
 function StatCard({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
   return (
@@ -33,6 +35,7 @@ export const Admin = () => {
     dateTime: '',
     price: 0,
     seatsAvailable: 0,
+    imageUrl: '',
   });
 
   useEffect(() => {
@@ -56,7 +59,7 @@ export const Admin = () => {
   };
 
   const resetForm = () => {
-    setFormData({ eventCode: '', name: '', venue: '', category: 'concert', dateTime: '', price: 0, seatsAvailable: 0 });
+    setFormData({ eventCode: '', name: '', venue: '', category: 'concert', dateTime: '', price: 0, seatsAvailable: 0, imageUrl: '' });
     setShowCreateForm(false);
     setEditingEvent(null);
   };
@@ -90,6 +93,7 @@ export const Admin = () => {
       dateTime: dt[0] + 'T' + (dt[1]?.substring(0, 5) ?? '00:00'),
       price: typeof event.price === 'string' ? parseFloat(event.price) : event.price,
       seatsAvailable: event.seatsAvailable,
+      imageUrl: event.imageUrl ?? '',
     });
     setShowCreateForm(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -233,6 +237,10 @@ export const Admin = () => {
                 />
               </div>
             </div>
+            <ImageUpload
+              value={formData.imageUrl || undefined}
+              onChange={(url) => setFormData({ ...formData, imageUrl: url })}
+            />
             <div className="flex gap-2 pt-2">
               <button type="submit" className="px-5 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-sm font-semibold transition-colors active:scale-95">
                 {editingEvent ? 'Update Event' : 'Create Event'}
@@ -254,7 +262,7 @@ export const Admin = () => {
           <table className="min-w-full divide-y divide-gray-100">
             <thead className="bg-gray-50">
               <tr>
-                {['Event', 'Venue', 'Date', 'Seats', 'Price', 'Actions'].map((h) => (
+                {['', 'Event', 'Venue', 'Date', 'Seats', 'Price', 'Actions'].map((h) => (
                   <th key={h} className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">{h}</th>
                 ))}
               </tr>
@@ -274,6 +282,15 @@ export const Admin = () => {
                   const isPast = new Date(event.dateTime) < new Date();
                   return (
                     <tr key={event.id} className={`hover:bg-gray-50 transition-colors ${isPast ? 'opacity-60' : ''}`}>
+                      <td className="px-3 py-3">
+                        <EventImage
+                          imageUrl={event.imageUrl}
+                          category={event.category}
+                          name={event.name}
+                          heightClass="h-14"
+                          className="w-20 rounded-lg"
+                        />
+                      </td>
                       <td className="px-5 py-4">
                         <div className="text-sm font-semibold text-gray-900">{event.name}</div>
                         <div className="text-xs text-gray-500 capitalize">{event.category}
