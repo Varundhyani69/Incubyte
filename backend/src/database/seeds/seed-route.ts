@@ -23,10 +23,11 @@ router.post('/seed', async (_req: Request, res: Response) => {
     });
 
     if (existingAdmin) {
-      return res.status(200).json({
+      res.status(200).json({
         message: 'Database already seeded',
         note: 'Admin user already exists'
       });
+      return;
     }
 
     // Create admin user
