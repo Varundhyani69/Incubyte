@@ -6,6 +6,7 @@ import authRoutes from './auth/auth.routes';
 import eventsRoutes from './events/events.routes';
 import bookingsRoutes from './bookings/bookings.routes';
 import adminRoutes from './admin/admin.routes';
+import seedRoute from './database/seeds/seed-route';
 import { errorHandler } from './middleware/errorHandler';
 
 const app: Express = express();
@@ -73,6 +74,7 @@ app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/events', eventsRoutes);
 app.use('/api/bookings', bookingsRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api', seedRoute); // Seed endpoint for initial setup
 
 // 404 handler
 app.use((_req: Request, res: Response) => {
